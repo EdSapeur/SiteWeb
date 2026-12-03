@@ -39,6 +39,7 @@ Route::get('/installer/{token}/vider-caches', [InstallerController::class, 'clea
 
 Route::get('/cron/{token}/anniversaires', [CronController::class, 'birthdays'])->name('cron.birthdays');
 Route::get('/cron/{token}/nouveautes', [CronController::class, 'nouveautes'])->name('cron.nouveautes');
+Route::get('/cron/{token}/taches-admin', [CronController::class, 'adminTasks'])->name('cron.admin-tasks');
 
 // Appelée par les serveurs de PayPlug, jamais par le navigateur du client
 // (pas de session/cookie à attendre) — donc hors du groupe "auth" ci-dessous.
