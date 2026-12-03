@@ -69,12 +69,14 @@ class BookAdminController extends Controller
     {
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'author' => ['nullable', 'string', 'max:255'],
             'pages' => ['nullable', 'integer', 'min:1'],
             'weight_grams' => ['nullable', 'integer', 'min:1'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'isbn' => ['nullable', 'string', 'max:32'],
             'synopsis' => ['nullable', 'string'],
             'status' => ['required', 'in:disponible,a_paraitre,epuise,en_ecriture,precommande'],
+            'release_date' => ['nullable', 'date'],
             'is_new' => ['sometimes', 'boolean'],
             'stock' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],

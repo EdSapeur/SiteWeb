@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Book extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'pages', 'weight_grams', 'price', 'isbn', 'synopsis',
-        'cover_path', 'back_cover_path', 'cover_media_id', 'back_cover_media_id', 'status', 'is_new',
+        'title', 'author', 'slug', 'pages', 'weight_grams', 'price', 'isbn', 'synopsis',
+        'cover_path', 'back_cover_path', 'cover_media_id', 'back_cover_media_id', 'status', 'release_date', 'is_new',
         'stock', 'low_stock_threshold', 'position',
     ];
 
@@ -30,6 +30,7 @@ class Book extends Model
         return [
             'is_new' => 'boolean',
             'price' => 'decimal:2',
+            'release_date' => 'date',
         ];
     }
 
@@ -90,6 +91,18 @@ class Book extends Model
     public function scopeVisibleToPublic(Builder $query): Builder
     {
         return $query->where('status', '!=', 'en_ecriture');
+    }
+
+    /**
+     * Romans à mettre en avant dans le bloc « Les prochaines sorties » de
+     * l'accueil : prochainement, en précommande, ou nouveauté — et
+     * seulement s'ils ont une date de sortie renseignée, puisque c'est
+     * elle qui s'affiche dans ce bloc.
+     */
+    public function scopeUpcomingRelease(Builder $query): Builder
+    {
+        return $query->whereNotNull('release_date')
+            ->where(fn ($q) => $q->whereIn('status', ['a_paraitre', 'precommande'])->orWhere('is_new', true));
     }
 
     public function isLowStock(): bool

@@ -21,6 +21,30 @@
     </div>
 </div>
 
+@if ($upcomingBooks->isNotEmpty())
+<div class="container" style="padding:0 56px 48px; max-width:1300px; margin:0 auto; display:flex; justify-content:flex-end;">
+    <div style="width:100%; max-width:380px; border:1px solid var(--line); padding:28px;">
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--orange); margin-bottom:20px;">Les prochaines sorties</div>
+        <div style="display:flex; flex-direction:column; gap:20px;">
+            @foreach ($upcomingBooks as $book)
+                <a href="{{ route('book.show', $book) }}" class="link" style="display:flex; gap:14px; align-items:flex-start; color:var(--ink);">
+                    <div style="width:56px; flex:none;">
+                        <x-cover :path="$book->cover_path" placeholder="Couverture" :flex="true" />
+                    </div>
+                    <div>
+                        <div class="serif" style="font-weight:700; font-size:15px; line-height:1.3;">{{ $book->title }}</div>
+                        @if ($book->author)
+                            <div style="font-size:12px; color:var(--gray-600); margin-top:2px;">{{ $book->author }}</div>
+                        @endif
+                        <div style="font-size:12px; color:var(--orange); font-weight:600; margin-top:4px;">{{ $book->release_date->translatedFormat('d F Y') }}</div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+</div>
+@endif
+
 @if ($activePromoCode)
 <div class="container" style="padding:0 56px 40px; max-width:1300px; margin:0 auto;">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:20px 28px; background:#F2C94C1F; border:1px solid #F2C94C60;">

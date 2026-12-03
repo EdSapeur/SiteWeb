@@ -14,6 +14,8 @@
 
         <input name="title" value="{{ old('title', $book->title) }}" placeholder="Titre" class="field" required>
 
+        <input name="author" value="{{ old('author', $book->author) }}" placeholder="Auteur" class="field">
+
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
             <input name="pages" type="number" min="1" value="{{ old('pages', $book->pages) }}" placeholder="Nombre de pages" class="field">
             <input name="price" type="number" step="0.5" min="0" value="{{ old('price', $book->price) }}" placeholder="Prix (€)" class="field">
@@ -40,6 +42,11 @@
                 <span>Bandeau « Nouveauté »</span>
             </label>
         </div>
+
+        <label style="font-size:12px; color:var(--gray-600);">Date de sortie prévisionnelle
+            <input name="release_date" type="date" value="{{ old('release_date', $book->release_date?->format('Y-m-d')) }}" class="field">
+            <div style="font-size:11px; color:var(--gray-500); margin-top:3px;">Affichée dans « Les prochaines sorties » sur la page d'accueil, si ce roman est À paraître, en Précommande, ou marqué Nouveauté.</div>
+        </label>
 
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
             <label style="font-size:12px; color:var(--gray-600);">Stock
