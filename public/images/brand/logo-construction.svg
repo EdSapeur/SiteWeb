@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <rect width="500" height="500" fill="#F5F2EB"/>
+  <defs>
+    <clipPath id="innerClip">
+      <circle cx="250" cy="250" r="185"/>
+    </clipPath>
+    <pattern id="hazard" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="56" height="56" fill="#E8720C"/>
+      <rect width="28" height="56" fill="#171412"/>
+    </pattern>
+    <path id="topArc" d="M 28.42 210.94 A 225 225 0 0 1 471.58 210.94" fill="none"/>
+    <path id="bottomArc" d="M 28.42 289.06 A 225 225 0 0 0 471.58 289.06" fill="none"/>
+  </defs>
+
+  <circle cx="250" cy="250" r="240" fill="none" stroke="#B08A3E" stroke-width="3"/>
+
+  <g clip-path="url(#innerClip)">
+    <rect x="65" y="65" width="370" height="370" fill="url(#hazard)"/>
+  </g>
+  <circle cx="250" cy="250" r="185" fill="none" stroke="#B08A3E" stroke-width="2"/>
+
+  <circle cx="250" cy="250" r="95" fill="#F5F2EB" stroke="#B08A3E" stroke-width="2"/>
+
+  <path d="M 250 178 L 330 312 L 170 312 Z" fill="#E8720C" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <text x="250" y="298" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="88" fill="#111111">!</text>
+
+  <circle cx="25" cy="250" r="6" fill="#B08A3E"/>
+  <circle cx="475" cy="250" r="6" fill="#B08A3E"/>
+
+  <text font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" letter-spacing="4" fill="#111111">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">SITE EN CONSTRUCTION</textPath>
+  </text>
+  <text font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" letter-spacing="4" fill="#111111">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">MERCI DE VOTRE PATIENCE</textPath>
+  </text>
+</svg>
