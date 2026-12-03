@@ -198,7 +198,7 @@ class OffsiteOrderAdminController extends Controller
         return $request->validate([
             'date' => ['required', 'date'],
             'nature' => ['required', 'in:payee,offerte'],
-            'payment_method' => ['nullable', 'in:especes,cb', 'required_if:nature,payee', 'prohibited_if:nature,offerte'],
+            'payment_method' => ['nullable', 'in:especes,cb,cheque', 'required_if:nature,payee', 'prohibited_if:nature,offerte'],
             'recipient_first_name' => ['required', 'string', 'max:255'],
             'recipient_last_name' => ['required', 'string', 'max:255'],
             'user_id' => ['nullable', 'integer', 'exists:users,id'],

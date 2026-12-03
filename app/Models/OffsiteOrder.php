@@ -57,6 +57,7 @@ class OffsiteOrder extends Model
         return match ($this->payment_method) {
             'especes' => 'En espèces',
             'cb' => 'Carte Bleue',
+            'cheque' => 'Par chèque',
             default => null,
         };
     }

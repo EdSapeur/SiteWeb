@@ -49,6 +49,9 @@
                 <label style="display:flex; align-items:center; gap:8px; font-size:14px;">
                     <input type="radio" name="payment_method" value="cb" @checked(old('payment_method', $offsiteOrder?->payment_method) === 'cb')> Carte Bleue
                 </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:14px;">
+                    <input type="radio" name="payment_method" value="cheque" @checked(old('payment_method', $offsiteOrder?->payment_method) === 'cheque')> Par chèque
+                </label>
             </div>
             @error('payment_method')<div style="color:var(--red); font-size:12px; margin-top:4px;">{{ $message }}</div>@enderror
         </div>
