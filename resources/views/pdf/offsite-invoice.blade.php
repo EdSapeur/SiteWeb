@@ -38,6 +38,9 @@
                 Référence : {{ $order->ref }}<br>
                 Date : {{ $order->date->translatedFormat('d F Y') }}<br>
                 Client : {{ $order->user->name ?? $order->recipientName() }}
+                @if ($order->nature === 'offerte')
+                    <br>Offert à : {{ $order->recipientName() }}
+                @endif
             </td>
             <td style="border:none;">
                 <strong>Livraison</strong><br>
