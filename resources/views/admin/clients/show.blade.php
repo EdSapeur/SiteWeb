@@ -114,11 +114,11 @@
             <p style="color:var(--gray-600); font-size:14px;">Aucune commande pour le moment.</p>
         @else
             <div style="display:flex; flex-direction:column;">
-                <div class="table-row-head" style="grid-template-columns:1fr 1fr 0.8fr 0.8fr 1fr;">
-                    <div>Référence</div><div>Date</div><div>Articles</div><div>Total</div><div>Statut</div>
+                <div class="table-row-head" style="grid-template-columns:1fr 1fr 0.8fr 0.8fr 1fr 1fr;">
+                    <div>Référence</div><div>Date</div><div>Articles</div><div>Total</div><div>Statut</div><div>Destinataire</div>
                 </div>
                 @foreach ($commandes as $commande)
-                    <div class="table-row" style="grid-template-columns:1fr 1fr 0.8fr 0.8fr 1fr;">
+                    <div class="table-row" style="grid-template-columns:1fr 1fr 0.8fr 0.8fr 1fr 1fr;">
                         <div style="font-weight:600;">
                             <a href="{{ $commande->invoiceUrl }}" class="link" style="color:var(--ink);">{{ $commande->ref }}</a>
                         </div>
@@ -126,6 +126,7 @@
                         <div style="color:var(--gray-600);">{{ $commande->articles }}</div>
                         <div>{{ eur($commande->total) }}</div>
                         <div><span class="status-pill" style="background:{{ $commande->color }};">{{ $commande->label }}</span></div>
+                        <div style="color:var(--gray-600);">{{ $commande->recipient }}</div>
                     </div>
                 @endforeach
             </div>

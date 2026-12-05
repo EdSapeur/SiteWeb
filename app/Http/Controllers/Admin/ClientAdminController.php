@@ -59,6 +59,7 @@ class ClientAdminController extends Controller
             'total' => $o->total,
             'label' => $o->statusLabel(),
             'color' => $o->statusColor(),
+            'recipient' => null,
             'invoiceUrl' => route('admin.orders.invoice', $o),
         ])->concat($user->offsiteOrders->map(fn ($o) => (object) [
             'ref' => $o->ref,
@@ -67,6 +68,7 @@ class ClientAdminController extends Controller
             'total' => $o->total,
             'label' => $o->natureLabel().' (hors site)',
             'color' => $o->nature === 'payee' ? 'var(--blue)' : 'var(--purple)',
+            'recipient' => $o->nature === 'offerte' ? $o->recipientName() : null,
             'invoiceUrl' => route('admin.offsite-orders.invoice', $o),
         ]))->sortByDesc('date')->values();
 
