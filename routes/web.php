@@ -34,7 +34,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/installer/{token}', [InstallerController::class, 'index'])->name('installer.index');
 Route::get('/installer/{token}/migrer', [InstallerController::class, 'migrate'])->name('installer.migrate');
 Route::get('/installer/{token}/donnees', [InstallerController::class, 'seed'])->name('installer.seed');
-Route::get('/installer/{token}/reinitialiser-test', [InstallerController::class, 'resetTestData'])->name('installer.reset-test');
 Route::get('/installer/{token}/vider-caches', [InstallerController::class, 'clearCaches'])->name('installer.clear-caches');
 
 Route::get('/cron/{token}/anniversaires', [CronController::class, 'birthdays'])->name('cron.birthdays');

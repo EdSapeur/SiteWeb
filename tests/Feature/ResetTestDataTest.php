@@ -127,25 +127,6 @@ class ResetTestDataTest extends TestCase
         $this->assertSame(0, $exitCode);
     }
 
-    public function test_installer_route_requires_the_correct_token(): void
-    {
-        config(['app.install_token' => 'le-bon-token']);
-
-        $this->get('/installer/mauvais-token/reinitialiser-test')->assertNotFound();
-    }
-
-    public function test_installer_route_triggers_the_reset(): void
-    {
-        config(['app.install_token' => 'le-bon-token']);
-        $this->seedTestData();
-
-        $response = $this->get('/installer/le-bon-token/reinitialiser-test');
-
-        $response->assertOk();
-        $response->assertSee('Données de test supprimées');
-        $this->assertSame(0, User::count());
-    }
-
     public function test_keep_users_option_deletes_everything_except_user_accounts(): void
     {
         $this->seedTestData();
@@ -159,18 +140,5 @@ class ResetTestDataTest extends TestCase
         $this->assertSame(0, Manuscript::count());
         $this->assertSame(0, Review::count());
         $this->assertSame(0, ContactMessage::count());
-    }
-
-    public function test_installer_route_with_garder_comptes_keeps_user_accounts(): void
-    {
-        config(['app.install_token' => 'le-bon-token']);
-        $this->seedTestData();
-
-        $response = $this->get('/installer/le-bon-token/reinitialiser-test?garder-comptes=1');
-
-        $response->assertOk();
-        $response->assertSee('Données de test supprimées');
-        $this->assertSame(1, User::count());
-        $this->assertSame(0, Order::count());
     }
 }

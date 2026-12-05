@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -100,50 +99,6 @@ class InstallerController extends Controller
                 'step' => 'seed',
                 'migrated' => $this->isMigrated(),
                 'seeded' => false,
-                'token' => $token,
-                'output' => null,
-                'error' => $e->getMessage(),
-            ]);
-        }
-    }
-
-    /**
-     * Pas une étape d'installation à proprement parler : contrairement à
-     * migrer/seed, celle-ci n'est pas censée être lancée une fois pour
-     * toutes, mais autant de fois que nécessaire pendant les campagnes de
-     * test précédant le lancement officiel (nouveau prestataire de
-     * paiement, nouvelle option de livraison...). Vide uniquement les
-     * données de test — le catalogue et le compte gestionnaire restent
-     * intacts.
-     */
-    public function resetTestData(Request $request, string $token)
-    {
-        $this->checkToken($token);
-
-        @set_time_limit(120);
-
-        try {
-            $params = ['--force' => true];
-
-            if ($request->boolean('garder-comptes')) {
-                $params['--keep-users'] = true;
-            }
-
-            Artisan::call('app:reset-test-data', $params);
-
-            return view('installer', [
-                'step' => 'reset',
-                'migrated' => $this->isMigrated(),
-                'seeded' => File::exists($this->flag('seeded')),
-                'token' => $token,
-                'output' => Artisan::output(),
-                'error' => null,
-            ]);
-        } catch (\Throwable $e) {
-            return view('installer', [
-                'step' => 'reset',
-                'migrated' => $this->isMigrated(),
-                'seeded' => File::exists($this->flag('seeded')),
                 'token' => $token,
                 'output' => null,
                 'error' => $e->getMessage(),
