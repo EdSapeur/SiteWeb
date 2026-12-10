@@ -45,6 +45,12 @@ class Order extends Model
         'annuler_paiement' => ['from' => 'en_attente_paiement', 'to' => 'annulee', 'label' => 'Annuler la commande'],
         'sendcloud_order' => ['from' => 'payee', 'to' => null, 'label' => 'Créer un Order'],
         'sendcloud_label' => ['from' => 'payee', 'to' => null, 'label' => 'Imprimer étiquette'],
+        // Permet de revenir sur un envoi Mondial Relay (point relais ou
+        // domicile) choisi par erreur ou devenu moins pratique que prévu,
+        // en rebasculant sur la remise en main propre — seulement avant
+        // "Expédier" (la commande est encore "payee", rien n'a donc été
+        // physiquement envoyé). Voir OrderAdminController::cancelShippingMode().
+        'annuler_mode_livraison' => ['from' => 'payee', 'to' => null, 'label' => 'Annuler le mode de livraison'],
         // Retrait sur place payé en ligne (carte ou chèque) : la commande
         // atteint "payee" comme n'importe quelle autre, mais il n'y a rien
         // à expédier — pas d'étiquette Mondial Relay, pas de numéro de
@@ -160,6 +166,13 @@ class Order extends Model
                 continue;
             }
 
+            // "Annuler le mode de livraison" n'a de sens que pour un envoi
+            // Mondial Relay — rien à annuler pour une commande déjà en
+            // retrait sur place.
+            if ($key === 'annuler_mode_livraison' && ! $this->usesSendCloud()) {
+                continue;
+            }
+
             $actions[$key] = $action['label'];
         }
 
@@ -169,11 +182,16 @@ class Order extends Model
     /**
      * Le retrait sur place n'est jamais "expédié" (pas d'étiquette Mondial
      * Relay, pas de numéro de suivi) — voir "livrer_retrait" dans ACTIONS
-     * pour son propre bouton de clôture.
+     * pour son propre bouton de clôture. Exige aussi que l'Order ait déjà
+     * été créé chez SendCloud (sendcloud_order_created_at) : "Expédier"
+     * suppose qu'il y a déjà quelque chose à expédier, ce qui n'est pas
+     * le cas avant cette étape.
      */
     public function canBeShipped(): bool
     {
-        return $this->status === 'payee' && $this->shipping_method !== 'retrait';
+        return $this->status === 'payee'
+            && $this->shipping_method !== 'retrait'
+            && $this->sendcloud_order_created_at !== null;
     }
 
     /**

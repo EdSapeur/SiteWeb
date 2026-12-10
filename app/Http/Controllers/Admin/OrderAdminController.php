@@ -72,6 +72,10 @@ class OrderAdminController extends Controller
             return $this->createSendCloudOrder($order);
         }
 
+        if ($data['action'] === 'annuler_mode_livraison') {
+            return $this->cancelShippingMode($order);
+        }
+
         if ($data['action'] === 'sendcloud_label') {
             return $this->createSendCloudLabel($order);
         }
@@ -192,6 +196,31 @@ class OrderAdminController extends Controller
         }
 
         return redirect()->route('admin.orders.index')->with('status', $status);
+    }
+
+    /**
+     * Revient sur un envoi Mondial Relay (point relais ou domicile) pour
+     * rebasculer la commande en remise en main propre — utile quand la
+     * livraison manuelle s'avère finalement plus simple. N'a de sens
+     * qu'avant "Expédier" (la commande est encore "payee", rien n'a donc
+     * été physiquement envoyé) : un éventuel Order/étiquette déjà créés
+     * chez SendCloud sont simplement abandonnés (pas annulés côté
+     * SendCloud — sans conséquence puisqu'aucun colis n'a réellement été
+     * remis au transporteur).
+     */
+    protected function cancelShippingMode(Order $order)
+    {
+        $order->update([
+            'shipping_method' => 'retrait',
+            'sendcloud_order_created_at' => null,
+            'tracking_number' => null,
+            'label_url' => null,
+            'relay_id' => null,
+            'relay_name' => null,
+        ]);
+
+        return redirect()->route('admin.orders.index')
+            ->with('status', 'Mode de livraison annulé — la commande repasse en remise en main propre.');
     }
 
     public function showExpedier(Order $order)

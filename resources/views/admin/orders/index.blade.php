@@ -56,7 +56,8 @@
                     @foreach ($order->availableActions() as $action => $label)
                         <form method="POST" action="{{ route('admin.orders.action', $order) }}"
                             @if (in_array($action, ['annuler', 'retour', 'annuler_cheque'])) onsubmit="return confirm('Confirmer : {{ $label }} ?');" @endif
-                            @if ($action === 'sendcloud_label') onsubmit="return confirm('Créer l\'étiquette chez SendCloud ? Cette action peut être facturée.');" @endif>
+                            @if ($action === 'sendcloud_label') onsubmit="return confirm('Créer l\'étiquette chez SendCloud ? Cette action peut être facturée.');" @endif
+                            @if ($action === 'annuler_mode_livraison') onsubmit="return confirm('Annuler le mode de livraison Mondial Relay et repasser cette commande en remise en main propre ?\n\nUn Order/étiquette déjà créés chez SendCloud seront abandonnés.');" @endif>
                             @csrf
                             <input type="hidden" name="action" value="{{ $action }}">
                             <button type="submit" class="btn btn-outline" style="font-size:11px; padding:5px 10px;">{{ $label }}</button>
