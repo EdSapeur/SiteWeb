@@ -10,7 +10,7 @@ class Order extends Model
 {
     protected $fillable = [
         'user_id', 'ref', 'status', 'shipping_method', 'shipping_cost', 'tracking_number',
-        'subtotal', 'discount', 'total', 'promo_code_id', 'payment_method', 'is_gift', 'paypal_order_id', 'paypal_capture_id', 'payplug_payment_id',
+        'subtotal', 'discount', 'total', 'promo_code_id', 'payment_method', 'is_gift', 'message', 'paypal_order_id', 'paypal_capture_id', 'payplug_payment_id',
         'first_name', 'last_name', 'address', 'postal_code', 'city',
         'relay_id', 'relay_name', 'label_url', 'sendcloud_order_created_at',
         'sap_awarded', 'sap_awarded_at',

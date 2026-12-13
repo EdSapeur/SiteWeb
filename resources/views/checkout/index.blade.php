@@ -206,6 +206,12 @@
                         <input type="checkbox" name="gift" id="gift-checkbox" value="1" style="margin-top:3px;">
                         <span>Pour offrir (prix occulté)</span>
                     </label>
+
+                    <div>
+                        <label for="order-message" style="display:block; font-size:13px; color:var(--gray-700); margin-bottom:6px;">Message à l'éditeur, demande de dédicace, etc... (facultatif)</label>
+                        @error('message')<div style="color:var(--red); font-size:13px; margin-bottom:6px;">{{ $message }}</div>@enderror
+                        <textarea name="message" id="order-message" rows="3" maxlength="1000" class="field" style="width:100%; resize:vertical;">{{ old('message') }}</textarea>
+                    </div>
                     @error('cgv')<div style="color:var(--red); font-size:13px;">{{ $message }}</div>@enderror
                     <label style="display:flex; align-items:flex-start; gap:12px; font-size:13px; color:var(--gray-700); line-height:1.6;">
                         <input type="checkbox" name="cgv" id="cgv-checkbox" value="1" style="margin-top:3px;">

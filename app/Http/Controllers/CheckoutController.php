@@ -174,6 +174,7 @@ class CheckoutController extends Controller
             'cgv' => ['accepted'],
             'gift' => ['sometimes', 'boolean'],
             'use_promo' => ['sometimes', 'boolean'],
+            'message' => ['nullable', 'string', 'max:1000'],
         ], [
             'cgv.accepted' => "Merci d'accepter les conditions générales de vente.",
         ]);
@@ -228,6 +229,7 @@ class CheckoutController extends Controller
             'cgv' => ['accepted'],
             'gift' => ['sometimes', 'boolean'],
             'use_promo' => ['sometimes', 'boolean'],
+            'message' => ['nullable', 'string', 'max:1000'],
         ], [
             'cgv.accepted' => "Merci d'accepter les conditions générales de vente.",
         ]);
@@ -376,6 +378,7 @@ class CheckoutController extends Controller
                 'promo_code_id' => $promoCode?->id,
                 'payment_method' => $paymentId,
                 'is_gift' => $request->boolean('gift'),
+                'message' => $request->input('message'),
                 'first_name' => $shippingAddress['first_name'] ?? null,
                 'last_name' => $shippingAddress['last_name'] ?? null,
                 'address' => $shippingAddress['address'] ?? $relay['address'] ?? null,
@@ -504,6 +507,7 @@ class CheckoutController extends Controller
                 'promo_code_id' => $promoCode?->id,
                 'payment_method' => $paymentId,
                 'is_gift' => $request->boolean('gift'),
+                'message' => $request->input('message'),
                 'first_name' => $shippingAddress['first_name'] ?? null,
                 'last_name' => $shippingAddress['last_name'] ?? null,
                 'address' => $shippingAddress['address'] ?? $relay['address'] ?? null,

@@ -69,6 +69,11 @@
                 </div>
                 <a href="{{ route('admin.orders.invoice', $order) }}" class="link" style="font-size:12px; color:var(--orange); font-weight:600;">PDF ↓</a>
             </div>
+            @if ($order->message)
+                <div style="padding:10px 0 20px; font-size:13px; color:var(--gray-700); line-height:1.6; border-bottom:1px solid var(--line-soft);">
+                    <strong>Message du client :</strong> {{ $order->message }}
+                </div>
+            @endif
         @empty
             <p style="color:var(--gray-600); padding-top:24px;">Aucune commande pour le moment.</p>
         @endforelse
