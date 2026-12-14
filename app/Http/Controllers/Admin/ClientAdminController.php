@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PromoCode;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClientAdminController extends Controller
@@ -35,7 +36,7 @@ class ClientAdminController extends Controller
         ]);
     }
 
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
         $user->load([
             'addresses',
@@ -43,7 +44,6 @@ class ClientAdminController extends Controller
             'offsiteOrders' => fn ($query) => $query->latest('date')->with('items'),
             'manuscripts' => fn ($query) => $query->latest(),
             'promoCodes' => fn ($query) => $query->orderByDesc('valid_until'),
-            'loginLogs' => fn ($query) => $query->latest('logged_at')->take(10),
         ]);
 
         $activeCode = $user->promoCodes->first(fn ($p) => $p->isCurrentlyValid());
@@ -52,7 +52,10 @@ class ClientAdminController extends Controller
         // Fusionne commandes du site et commandes hors site dans une seule
         // liste chronologique, pour que la fiche client montre tout au
         // même endroit (voir resources/views/admin/clients/show.blade.php).
-        $commandes = $user->orders->map(fn ($o) => (object) [
+        // Les deux viennent de tables différentes : la pagination se fait
+        // donc "à la main" sur la collection déjà triée, plutôt que via
+        // une requête paginée classique.
+        $toutesLesCommandes = $user->orders->map(fn ($o) => (object) [
             'ref' => $o->ref,
             'date' => $o->created_at,
             'articles' => $o->items->sum('qty'),
@@ -72,13 +75,38 @@ class ClientAdminController extends Controller
             'invoiceUrl' => route('admin.offsite-orders.invoice', $o),
         ]))->sortByDesc('date')->values();
 
+        $commandesPerPage = $this->resolvePerPage($request, 'commandes_par_page');
+        $commandesPage = $request->integer('commandes_page', 1);
+        $commandes = (new LengthAwarePaginator(
+            $toutesLesCommandes->forPage($commandesPage, $commandesPerPage)->values(),
+            $toutesLesCommandes->count(),
+            $commandesPerPage,
+            $commandesPage,
+            ['pageName' => 'commandes_page']
+        ))->withQueryString();
+
+        $connexionsPerPage = $this->resolvePerPage($request, 'connexions_par_page');
+        $loginLogs = $user->loginLogs()->latest('logged_at')
+            ->paginate($connexionsPerPage, ['*'], 'connexions_page')
+            ->withQueryString();
+
         return view('admin.clients.show', [
             'client' => $user,
             'commandes' => $commandes,
+            'commandesPerPage' => $commandesPerPage,
+            'loginLogs' => $loginLogs,
+            'connexionsPerPage' => $connexionsPerPage,
             'activeCode' => $activeCode,
             'usedCodes' => $usedCodes,
             'availablePromoCodes' => PromoCode::availableForAssignment()->orderBy('code')->get(),
         ]);
+    }
+
+    protected function resolvePerPage(Request $request, string $key): int
+    {
+        $perPage = (int) $request->get($key, self::PER_PAGE_OPTIONS[0]);
+
+        return in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : self::PER_PAGE_OPTIONS[0];
     }
 
     public function assignPromoCode(Request $request, User $user)

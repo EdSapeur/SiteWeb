@@ -109,7 +109,17 @@
     </div>
 
     <div style="margin-bottom:48px;">
-        <div style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-500); margin-bottom:16px;">Commandes</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:16px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-500);">Commandes</div>
+            @if ($commandes->total() > \App\Http\Controllers\Admin\ClientAdminController::PER_PAGE_OPTIONS[0])
+                <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--gray-600);">
+                    Par page :
+                    @foreach (\App\Http\Controllers\Admin\ClientAdminController::PER_PAGE_OPTIONS as $n)
+                        <a href="{{ request()->fullUrlWithQuery(['commandes_par_page' => $n, 'commandes_page' => 1]) }}" class="link" style="font-weight:{{ $commandesPerPage === $n ? '700' : '400' }}; color:{{ $commandesPerPage === $n ? 'var(--orange)' : 'var(--gray-600)' }};">{{ $n }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
         @if ($commandes->isEmpty())
             <p style="color:var(--gray-600); font-size:14px;">Aucune commande pour le moment.</p>
         @else
@@ -129,6 +139,21 @@
                         <div style="color:var(--gray-600);">{{ $commande->recipient }}</div>
                     </div>
                 @endforeach
+            </div>
+        @endif
+        @if ($commandes->hasPages())
+            <div style="display:flex; gap:14px; margin-top:24px; justify-content:center; align-items:center;">
+                @if ($commandes->onFirstPage())
+                    <span class="btn btn-outline btn-small" style="opacity:0.4;">Précédent</span>
+                @else
+                    <a href="{{ $commandes->previousPageUrl() }}" class="btn btn-outline btn-small link">Précédent</a>
+                @endif
+                <span style="font-size:13px; color:var(--gray-600);">Page {{ $commandes->currentPage() }} / {{ $commandes->lastPage() }}</span>
+                @if ($commandes->hasMorePages())
+                    <a href="{{ $commandes->nextPageUrl() }}" class="btn btn-outline btn-small link">Suivant</a>
+                @else
+                    <span class="btn btn-outline btn-small" style="opacity:0.4;">Suivant</span>
+                @endif
             </div>
         @endif
     </div>
@@ -165,19 +190,44 @@
     </div>
 
     <div style="margin-top:48px;">
-        <div style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-500); margin-bottom:16px;">Dernières connexions</div>
-        @if ($client->loginLogs->isEmpty())
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:16px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-500);">Connexions</div>
+            @if ($loginLogs->total() > \App\Http\Controllers\Admin\ClientAdminController::PER_PAGE_OPTIONS[0])
+                <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--gray-600);">
+                    Par page :
+                    @foreach (\App\Http\Controllers\Admin\ClientAdminController::PER_PAGE_OPTIONS as $n)
+                        <a href="{{ request()->fullUrlWithQuery(['connexions_par_page' => $n, 'connexions_page' => 1]) }}" class="link" style="font-weight:{{ $connexionsPerPage === $n ? '700' : '400' }}; color:{{ $connexionsPerPage === $n ? 'var(--orange)' : 'var(--gray-600)' }};">{{ $n }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+        @if ($loginLogs->isEmpty())
             <p style="color:var(--gray-600); font-size:14px;">Ce client ne s'est jamais connecté.</p>
         @else
             <div style="display:flex; flex-direction:column;">
                 <div class="table-row-head" style="grid-template-columns:1fr;">
                     <div>Date de connexion</div>
                 </div>
-                @foreach ($client->loginLogs as $loginLog)
+                @foreach ($loginLogs as $loginLog)
                     <div class="table-row" style="grid-template-columns:1fr;">
                         <div style="color:var(--gray-600);">{{ $loginLog->logged_at->translatedFormat('d F Y à H:i') }}</div>
                     </div>
                 @endforeach
+            </div>
+        @endif
+        @if ($loginLogs->hasPages())
+            <div style="display:flex; gap:14px; margin-top:24px; justify-content:center; align-items:center;">
+                @if ($loginLogs->onFirstPage())
+                    <span class="btn btn-outline btn-small" style="opacity:0.4;">Précédent</span>
+                @else
+                    <a href="{{ $loginLogs->previousPageUrl() }}" class="btn btn-outline btn-small link">Précédent</a>
+                @endif
+                <span style="font-size:13px; color:var(--gray-600);">Page {{ $loginLogs->currentPage() }} / {{ $loginLogs->lastPage() }}</span>
+                @if ($loginLogs->hasMorePages())
+                    <a href="{{ $loginLogs->nextPageUrl() }}" class="btn btn-outline btn-small link">Suivant</a>
+                @else
+                    <span class="btn btn-outline btn-small" style="opacity:0.4;">Suivant</span>
+                @endif
             </div>
         @endif
     </div>

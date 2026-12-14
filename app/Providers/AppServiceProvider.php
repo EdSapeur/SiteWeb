@@ -31,11 +31,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Journalise les connexions des comptes clients (guard "web"
-        // uniquement — pas celles du gestionnaire), pour la liste des 10
-        // dernières connexions affichée sur la fiche client du back-office
-        // (voir ClientAdminController::show()). Passer par cet évènement
-        // plutôt que de logger directement dans AuthController couvre aussi
-        // les reconnexions automatiques par cookie "se souvenir de moi".
+        // uniquement — pas celles du gestionnaire), pour la page
+        // "Connexions" et la liste des connexions sur la fiche client du
+        // back-office (voir LoginLogAdminController, ClientAdminController
+        // ::show()). Passer par cet évènement plutôt que de logger
+        // directement dans AuthController couvre aussi les reconnexions
+        // automatiques par cookie "se souvenir de moi". Tout l'historique
+        // est conservé (plus de purge aux 10 dernières connexions,
+        // désormais que ces deux pages proposent pagination et recherche
+        // par période) : une ligne par connexion ne pèse presque rien.
         Event::listen(function (Login $event) {
             if ($event->guard !== 'web' || ! $event->user instanceof User) {
                 return;
@@ -46,17 +50,6 @@ class AppServiceProvider extends ServiceProvider
                 'ip_address' => request()->ip(),
                 'logged_at' => now(),
             ]);
-
-            // On n'affiche jamais que les 10 dernières connexions : pas besoin
-            // d'en conserver davantage en base.
-            $keepIds = LoginLog::where('user_id', $event->user->id)
-                ->latest('logged_at')
-                ->take(10)
-                ->pluck('id');
-
-            LoginLog::where('user_id', $event->user->id)
-                ->whereNotIn('id', $keepIds)
-                ->delete();
         });
     }
 }
