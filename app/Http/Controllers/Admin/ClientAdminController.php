@@ -82,7 +82,7 @@ class ClientAdminController extends Controller
             $toutesLesCommandes->count(),
             $commandesPerPage,
             $commandesPage,
-            ['pageName' => 'commandes_page']
+            ['pageName' => 'commandes_page', 'path' => $request->url()]
         ))->withQueryString();
 
         $connexionsPerPage = $this->resolvePerPage($request, 'connexions_par_page');
