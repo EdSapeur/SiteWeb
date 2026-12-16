@@ -11,10 +11,17 @@ use Illuminate\Support\Str;
 
 class BlogPostAdminController extends Controller
 {
+    public const PER_PAGE_OPTIONS = [10, 25, 100];
+
     public function index(Request $request)
     {
         $year = $request->filled('annee') ? (int) $request->get('annee') : null;
         $month = $request->filled('mois') ? (int) $request->get('mois') : null;
+
+        $perPage = (int) $request->get('par_page', self::PER_PAGE_OPTIONS[0]);
+        if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            $perPage = self::PER_PAGE_OPTIONS[0];
+        }
 
         $posts = BlogPost::withCount([
             'comments',
@@ -23,14 +30,32 @@ class BlogPostAdminController extends Controller
             ->when($year, fn ($query) => $query->whereYear('publish_at', $year))
             ->when($month, fn ($query) => $query->whereMonth('publish_at', $month))
             ->orderByDesc('publish_at')
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
         return view('admin.blog.index', [
             'posts' => $posts,
+            'perPage' => $perPage,
             'tree' => BlogPost::dateTree(BlogPost::query()),
             'year' => $year,
             'month' => $month,
             'totalCount' => BlogPost::count(),
+        ]);
+    }
+
+    /**
+     * Rendu public de l'article (même vue, mêmes likes/commentaires
+     * approuvés) sans la restriction de BlogController::show() — sert à
+     * l'admin pour visualiser un article pas encore en ligne ("À venir")
+     * avant sa publication.
+     */
+    public function preview(BlogPost $blogPost)
+    {
+        $blogPost->load(['likes.user', 'approvedComments.user']);
+
+        return view('blog.show', [
+            'post' => $blogPost,
+            'userHasLiked' => false,
         ]);
     }
 

@@ -170,6 +170,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/connexions', [LoginLogAdminController::class, 'index'])->name('connexions.index');
 
         Route::get('/blog', [BlogPostAdminController::class, 'index'])->name('blog.index');
+        Route::get('/blog/{blogPost}/apercu', [BlogPostAdminController::class, 'preview'])->name('blog.preview');
         Route::get('/blog/creer', [BlogPostAdminController::class, 'create'])->name('blog.create');
         Route::post('/blog', [BlogPostAdminController::class, 'store'])->name('blog.store');
         Route::get('/blog/{blogPost}/modifier', [BlogPostAdminController::class, 'edit'])->name('blog.edit');

@@ -25,12 +25,22 @@
         </nav>
 
         <div style="display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--gray-600);">
+                    Articles par page :
+                    @foreach (\App\Http\Controllers\Admin\BlogPostAdminController::PER_PAGE_OPTIONS as $n)
+                        <a href="{{ request()->fullUrlWithQuery(['par_page' => $n, 'page' => 1]) }}" class="link" style="font-weight:{{ $perPage === $n ? '700' : '400' }}; color:{{ $perPage === $n ? 'var(--orange)' : 'var(--gray-600)' }};">{{ $n }}</a>
+                    @endforeach
+                </div>
+            </div>
             <div class="table-row-head" style="grid-template-columns:2fr 1.2fr 1fr 1fr 0.6fr;">
                 <div>Titre</div><div>Mise en ligne</div><div>Nouveautés</div><div>Commentaires</div><div></div>
             </div>
             @forelse ($posts as $post)
                 <div class="table-row" style="grid-template-columns:2fr 1.2fr 1fr 1fr 0.6fr;">
-                    <div class="serif" style="font-weight:600; font-size:16px;">{{ $post->title }}</div>
+                    <div class="serif" style="font-weight:600; font-size:16px;">
+                        <a href="{{ route('admin.blog.preview', $post) }}" target="_blank" class="link" style="color:var(--ink);">{{ $post->title }}</a>
+                    </div>
                     <div style="font-size:13px; color:var(--gray-700);">
                         {{ $post->publish_at->format('d/m/Y H:i') }}
                         @unless ($post->isPublished())
@@ -59,6 +69,22 @@
                     @endif
                 </p>
             @endforelse
+
+            @if ($posts->hasPages())
+                <div style="display:flex; gap:14px; margin-top:40px; justify-content:center; align-items:center;">
+                    @if ($posts->onFirstPage())
+                        <span class="btn btn-outline btn-small" style="opacity:0.4;">Précédent</span>
+                    @else
+                        <a href="{{ $posts->previousPageUrl() }}" class="btn btn-outline btn-small link">Précédent</a>
+                    @endif
+                    <span style="font-size:13px; color:var(--gray-600);">Page {{ $posts->currentPage() }} / {{ $posts->lastPage() }}</span>
+                    @if ($posts->hasMorePages())
+                        <a href="{{ $posts->nextPageUrl() }}" class="btn btn-outline btn-small link">Suivant</a>
+                    @else
+                        <span class="btn btn-outline btn-small" style="opacity:0.4;">Suivant</span>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 </div>
