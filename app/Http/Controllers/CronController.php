@@ -44,6 +44,15 @@ class CronController extends Controller
         return response(Artisan::output(), 200)->header('Content-Type', 'text/plain');
     }
 
+    public function dailyStats(string $token, Request $request)
+    {
+        $this->checkToken($token);
+
+        Artisan::call('stats:quotidien', ['--origin' => $this->describeOrigin($request)]);
+
+        return response(Artisan::output(), 200)->header('Content-Type', 'text/plain');
+    }
+
     protected function checkToken(string $token): void
     {
         $expected = config('app.cron_token');
