@@ -55,6 +55,7 @@ class AuthController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'birth_date' => ['nullable', 'date'],
             'newsletter_opt_in' => ['sometimes', 'boolean'],
         ])->validateWithBag('register');
 
@@ -62,6 +63,7 @@ class AuthController extends Controller
             'name' => trim($data['first_name'].' '.$data['last_name']),
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
+            'birth_date' => $data['birth_date'] ?? null,
             'new_releases_email_opt_in' => $request->boolean('newsletter_opt_in'),
         ]);
 

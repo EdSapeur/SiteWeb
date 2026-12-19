@@ -28,6 +28,12 @@
             </div>
             <input type="email" name="email" placeholder="Email" class="field" required>
             <input type="password" name="password" placeholder="Mot de passe" class="field" required>
+            <div>
+                <label for="birth_date" style="display:block; font-size:12px; color:var(--gray-600); margin-bottom:6px;">Date de naissance (facultatif)</label>
+                <input type="date" id="birth_date" name="birth_date" value="{{ old('birth_date') }}" class="field">
+                @error('birth_date', 'register')<div style="color:var(--red); font-size:12px; margin-top:4px;">{{ $message }}</div>@enderror
+                <div style="font-size:12px; color:var(--gray-500); margin-top:6px;">Si vous la renseignez, vous recevrez un petit cadeau pour votre anniversaire — <a href="https://www.leseditionsdusapeur.fr/blog/votre-anniversaire-merite-une-page-a-part" class="link" style="color:var(--orange); font-weight:600;">en savoir plus</a>.</div>
+            </div>
             <label style="display:flex; align-items:flex-start; gap:10px; font-size:12px; color:var(--gray-600); line-height:1.6;">
                 <input type="checkbox" name="newsletter_opt_in" value="1" style="margin-top:3px;">
                 <span>Je souhaite être informé des nouveautés et sorties à venir.</span>
