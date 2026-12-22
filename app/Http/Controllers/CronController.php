@@ -53,6 +53,23 @@ class CronController extends Controller
         return response(Artisan::output(), 200)->header('Content-Type', 'text/plain');
     }
 
+    /**
+     * Ponctuel, pas un cron quotidien : à visiter une seule fois après la
+     * mise à jour ayant introduit le code OFF/CB/ESP/AUT dans les
+     * références hors site, pour l'ajouter aussi aux commandes déjà
+     * créées avant. Sans danger à relancer par erreur (idempotent — voir
+     * AddPaymentCodeToOffsiteOrderRefs) ; peut rester en place
+     * indéfiniment, comme les autres routes de ce contrôleur.
+     */
+    public function migrateOffsiteRefs(string $token, Request $request)
+    {
+        $this->checkToken($token);
+
+        Artisan::call('offsite-orders:ajouter-code-refs', ['--origin' => $this->describeOrigin($request)]);
+
+        return response(Artisan::output(), 200)->header('Content-Type', 'text/plain');
+    }
+
     protected function checkToken(string $token): void
     {
         $expected = config('app.cron_token');

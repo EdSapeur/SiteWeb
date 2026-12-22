@@ -147,7 +147,12 @@ class OffsiteOrder extends Model
         return sprintf('HS-%s-%s-%04d', self::refCode($nature, $paymentMethod), $year, $count);
     }
 
-    protected static function refCode(string $nature, ?string $paymentMethod): string
+    /**
+     * Public (plutôt que protected) : réutilisée telle quelle par la
+     * commande ponctuelle offsite-orders:ajouter-code-refs, qui ajoute ce
+     * code aux références créées avant son introduction.
+     */
+    public static function refCode(string $nature, ?string $paymentMethod): string
     {
         if ($nature === 'offerte') {
             return 'OFF';
