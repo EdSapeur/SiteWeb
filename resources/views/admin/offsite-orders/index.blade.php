@@ -19,6 +19,13 @@
                 <a href="{{ request()->fullUrlWithQuery(['filtre' => 'tous', 'page' => 1]) }}" class="chip @if($filtre === 'tous') active @endif" style="border:none;">Toutes</a>
                 <a href="{{ request()->fullUrlWithQuery(['filtre' => 'non_rattachees', 'page' => 1]) }}" class="chip @if($filtre === 'non_rattachees') active @endif" style="border:none;">Non rattachées</a>
             </div>
+            <div style="display:flex; gap:8px;">
+                <a href="{{ request()->fullUrlWithQuery(['paiement' => 'tous', 'page' => 1]) }}" class="chip @if($paiement === 'tous') active @endif" style="border:none;">Tous</a>
+                <a href="{{ request()->fullUrlWithQuery(['paiement' => 'offerte', 'page' => 1]) }}" class="chip @if($paiement === 'offerte') active @endif" style="border:none;">Offert</a>
+                <a href="{{ request()->fullUrlWithQuery(['paiement' => 'cb', 'page' => 1]) }}" class="chip @if($paiement === 'cb') active @endif" style="border:none;">CB</a>
+                <a href="{{ request()->fullUrlWithQuery(['paiement' => 'especes', 'page' => 1]) }}" class="chip @if($paiement === 'especes') active @endif" style="border:none;">Espèce</a>
+                <a href="{{ request()->fullUrlWithQuery(['paiement' => 'cheque', 'page' => 1]) }}" class="chip @if($paiement === 'cheque') active @endif" style="border:none;">Autre</a>
+            </div>
             <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--gray-600);">
                 Par page :
                 @foreach (\App\Http\Controllers\Admin\OffsiteOrderAdminController::PER_PAGE_OPTIONS as $n)

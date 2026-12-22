@@ -22,9 +22,21 @@ class OffsiteOrderAdminController extends Controller
 {
     public const PER_PAGE_OPTIONS = [10, 25, 100];
 
+    /**
+     * Valeurs possibles du filtre "paiement" de index() : 'tous', 'offerte'
+     * (dons), ou l'un des payment_method d'une vente (cb/especes/cheque —
+     * "cheque" couvrant aussi virement/autre, voir OffsiteOrder::paymentMethodLabel()).
+     */
+    public const PAIEMENT_OPTIONS = ['tous', 'offerte', 'cb', 'especes', 'cheque'];
+
     public function index(Request $request)
     {
         $filtre = $request->get('filtre', 'tous');
+
+        $paiement = $request->get('paiement', 'tous');
+        if (! in_array($paiement, self::PAIEMENT_OPTIONS, true)) {
+            $paiement = 'tous';
+        }
 
         $perPage = (int) $request->get('par_page', self::PER_PAGE_OPTIONS[0]);
         if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
@@ -33,6 +45,8 @@ class OffsiteOrderAdminController extends Controller
 
         $offsiteOrders = OffsiteOrder::with(['user', 'items'])
             ->when($filtre === 'non_rattachees', fn ($q) => $q->whereNull('user_id'))
+            ->when($paiement === 'offerte', fn ($q) => $q->where('nature', 'offerte'))
+            ->when(in_array($paiement, ['cb', 'especes', 'cheque'], true), fn ($q) => $q->where('nature', 'payee')->where('payment_method', $paiement))
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -41,6 +55,7 @@ class OffsiteOrderAdminController extends Controller
         return view('admin.offsite-orders.index', [
             'offsiteOrders' => $offsiteOrders,
             'filtre' => $filtre,
+            'paiement' => $paiement,
             'perPage' => $perPage,
         ]);
     }
