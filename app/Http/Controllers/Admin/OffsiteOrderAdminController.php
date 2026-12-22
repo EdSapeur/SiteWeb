@@ -62,7 +62,7 @@ class OffsiteOrderAdminController extends Controller
             [$subtotal, $items] = $this->resolveItems($data['items']);
 
             $order = OffsiteOrder::create([
-                'ref' => OffsiteOrder::generateRef(),
+                'ref' => OffsiteOrder::generateRef($data['nature'], $data['nature'] === 'payee' ? $data['payment_method'] : null),
                 'date' => $data['date'],
                 'nature' => $data['nature'],
                 'payment_method' => $data['nature'] === 'payee' ? $data['payment_method'] : null,

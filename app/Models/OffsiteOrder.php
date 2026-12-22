@@ -57,7 +57,7 @@ class OffsiteOrder extends Model
         return match ($this->payment_method) {
             'especes' => 'En espèces',
             'cb' => 'Carte Bleue',
-            'cheque' => 'Par chèque',
+            'cheque' => 'Autre (chèque, virement, etc...)',
             default => null,
         };
     }
@@ -129,11 +129,34 @@ class OffsiteOrder extends Model
         $this->sap_awarded_at = null;
     }
 
-    public static function generateRef(): string
+    /**
+     * Le code (OFF/CB/ESP/AUT) permet de savoir d'un coup d'œil, sur la
+     * référence elle-même, s'il s'agissait d'un don ou d'une vente — et
+     * dans ce dernier cas, du mode de paiement. Il est figé à la création
+     * de la commande comme le reste de la référence (voir
+     * OffsiteOrderAdminController::update(), qui ne régénère jamais
+     * "ref") : modifier la nature ou le mode de paiement d'une commande
+     * déjà créée ne change pas rétroactivement sa référence, pour ne
+     * jamais invalider une facture déjà émise.
+     */
+    public static function generateRef(string $nature, ?string $paymentMethod): string
     {
         $year = now()->format('Y');
         $count = static::whereYear('created_at', now()->year)->count() + 1;
 
-        return sprintf('HS-%s-%04d', $year, $count);
+        return sprintf('HS-%s-%s-%04d', self::refCode($nature, $paymentMethod), $year, $count);
+    }
+
+    protected static function refCode(string $nature, ?string $paymentMethod): string
+    {
+        if ($nature === 'offerte') {
+            return 'OFF';
+        }
+
+        return match ($paymentMethod) {
+            'cb' => 'CB',
+            'especes' => 'ESP',
+            default => 'AUT',
+        };
     }
 }
