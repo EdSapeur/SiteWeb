@@ -28,6 +28,11 @@
                 @endif
             </div>
             <div class="card-box">
+                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gray-600);">Indemnisations transporteur</div>
+                <div class="serif" style="font-weight:900; font-size:32px;">{{ eur($caIndemnisationsDuMois) }}</div>
+                <div style="font-size:12px; color:var(--gray-600);">colis disparus, ce mois-ci</div>
+            </div>
+            <div class="card-box">
                 <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gray-600);">Commandes</div>
                 <div class="serif" style="font-weight:900; font-size:32px;">{{ $commandesCount }}</div>
                 <div style="font-size:12px; color:var(--gray-600);">depuis l'ouverture</div>

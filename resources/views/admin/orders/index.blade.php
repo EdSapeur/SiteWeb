@@ -53,6 +53,15 @@
                     @if ($order->canBeShipped())
                         <a href="{{ route('admin.orders.expedier.show', $order) }}" class="btn btn-outline" style="font-size:11px; padding:5px 10px;">Expédier</a>
                     @endif
+                    @if ($order->canReportLostParcel())
+                        <form method="POST" action="{{ route('admin.orders.lost-parcel', $order) }}" onsubmit="return confirm('Signaler ce colis comme disparu ? Une commande de remplacement {{ $order->ref }}-R sera créée, le stock décrémenté, et un Order créé chez SendCloud pour la nouvelle étiquette.');">
+                            @csrf
+                            <button type="submit" class="btn btn-outline" style="font-size:11px; padding:5px 10px; color:var(--red); border-color:var(--red);">Disparu</button>
+                        </form>
+                    @endif
+                    @if ($order->canRecordCompensation())
+                        <button type="button" class="btn btn-outline" style="font-size:11px; padding:5px 10px;" onclick="document.getElementById('compensation-form-{{ $order->id }}').style.display='flex';">Indemnisation Mondial Relay</button>
+                    @endif
                     @foreach ($order->availableActions() as $action => $label)
                         <form method="POST" action="{{ route('admin.orders.action', $order) }}"
                             @if (in_array($action, ['annuler', 'retour', 'annuler_cheque'])) onsubmit="return confirm('Confirmer : {{ $label }} ?');" @endif
@@ -73,6 +82,33 @@
                 <div style="padding:10px 0 20px; font-size:13px; color:var(--gray-700); line-height:1.6; border-bottom:1px solid var(--line-soft);">
                     <strong>Message du client :</strong> {{ $order->message }}
                 </div>
+            @endif
+            @if ($order->isReplacement())
+                <div style="padding:10px 0 20px; font-size:13px; color:var(--gray-700); line-height:1.6; border-bottom:1px solid var(--line-soft);">
+                    <strong>Remplacement</strong> d'un colis disparu — commande d'origine : {{ $order->originalOrder->ref }}.
+                </div>
+            @elseif ($order->replacement)
+                <div style="padding:10px 0 20px; font-size:13px; color:var(--gray-700); line-height:1.6; border-bottom:1px solid var(--line-soft);">
+                    <strong>Colis disparu</strong> — remplacement {{ $order->replacement->ref }} :
+                    <span class="status-pill" style="background:{{ $order->replacement->statusColor() }};">{{ $order->replacement->statusLabel() }}</span>
+                    @if ($order->compensation_received_at)
+                        · Indemnisation Mondial Relay reçue : {{ eur($order->compensation_amount) }} le {{ $order->compensation_received_at->format('d/m/Y') }}.
+                    @endif
+                </div>
+            @endif
+            @if ($order->canRecordCompensation())
+                <form id="compensation-form-{{ $order->id }}" method="POST" action="{{ route('admin.orders.compensation', $order) }}" style="display:none; gap:12px; align-items:flex-end; padding:10px 0 20px; border-bottom:1px solid var(--line-soft);">
+                    @csrf
+                    <div>
+                        <label style="display:block; font-size:12px; color:var(--gray-600); margin-bottom:4px;">Montant indemnisé</label>
+                        <input type="number" step="0.01" min="0" name="compensation_amount" required class="field" style="width:120px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; color:var(--gray-600); margin-bottom:4px;">Date de réception</label>
+                        <input type="date" name="compensation_received_at" required value="{{ now()->format('Y-m-d') }}" class="field">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-small">Enregistrer</button>
+                </form>
             @endif
         @empty
             <p style="color:var(--gray-600); padding-top:24px;">Aucune commande pour le moment.</p>

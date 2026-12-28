@@ -11,6 +11,7 @@ use App\Services\SendCloud\SendCloudClient;
 use App\Services\SendCloud\SendCloudShipmentException;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class OrderAdminController extends Controller
@@ -45,7 +46,7 @@ class OrderAdminController extends Controller
         }
 
         return view('admin.orders.index', [
-            'orders' => Order::with(['user', 'items'])
+            'orders' => Order::with(['user', 'items', 'originalOrder', 'replacement'])
                 ->whereIn('status', $statuses)
                 ->latest()->paginate($perPage)->withQueryString(),
             'perPage' => $perPage,
@@ -253,5 +254,92 @@ class OrderAdminController extends Controller
         $pdf = Pdf::loadView('pdf.invoice', ['order' => $order->load('items', 'promoCode', 'user')]);
 
         return $pdf->download("facture-{$order->ref}.pdf");
+    }
+
+    /**
+     * Colis Mondial Relay porté disparu après expédition (statut
+     * SendCloud "Disparu") : crée une commande de remplacement rattachée
+     * (mêmes articles, même destination), décrémente le stock en
+     * conséquence, et pousse directement l'Order correspondant chez
+     * SendCloud — il ne reste plus à l'admin qu'à imprimer l'étiquette
+     * puis expédier normalement, exactement comme pour une commande
+     * ordinaire. Total à 0 € (voir Order::fillable) : ce n'est pas une
+     * nouvelle vente, seulement le renvoi de ce qui a été payé une
+     * première fois.
+     */
+    public function reportLostParcel(Order $order)
+    {
+        abort_unless($order->canReportLostParcel(), 422);
+
+        $replacement = DB::transaction(function () use ($order) {
+            $replacement = Order::create([
+                'user_id' => $order->user_id,
+                'ref' => Order::generateReplacementRef($order->ref),
+                'status' => 'payee',
+                'replaces_order_id' => $order->id,
+                'shipping_method' => $order->shipping_method,
+                'shipping_cost' => 0,
+                'subtotal' => $order->subtotal,
+                'discount' => $order->subtotal,
+                'total' => 0,
+                'first_name' => $order->first_name,
+                'last_name' => $order->last_name,
+                'address' => $order->address,
+                'postal_code' => $order->postal_code,
+                'city' => $order->city,
+                'relay_id' => $order->relay_id,
+                'relay_name' => $order->relay_name,
+                'sap_awarded' => 0,
+                'sap_awarded_at' => now(),
+            ]);
+
+            foreach ($order->items as $item) {
+                $replacement->items()->create([
+                    'book_id' => $item->book_id,
+                    'title' => $item->title,
+                    'unit_price' => $item->unit_price,
+                    'qty' => $item->qty,
+                    'line_total' => $item->line_total,
+                ]);
+
+                $item->book?->decrement('stock', $item->qty);
+            }
+
+            return $replacement;
+        });
+
+        try {
+            app(SendCloudClient::class)->createOrder($replacement->load('items.book', 'user'));
+        } catch (SendCloudShipmentException $e) {
+            return redirect()->route('admin.orders.index')->with('error',
+                "Colis disparu signalé, commande de remplacement {$replacement->ref} créée (stock décrémenté) — mais échec de la création de l'Order chez SendCloud : {$e->getMessage()}. Vous pouvez réessayer depuis le bouton « Créer un Order » sur la commande de remplacement."
+            );
+        }
+
+        $replacement->update(['sendcloud_order_created_at' => now()]);
+
+        return redirect()->route('admin.orders.index')->with('status',
+            "Colis disparu signalé — commande de remplacement {$replacement->ref} créée, stock décrémenté, Order créé chez SendCloud. Imprimez l'étiquette puis expédiez normalement."
+        );
+    }
+
+    /**
+     * Indemnisation versée par Mondial Relay suite au colis disparu —
+     * enregistrée sur la commande d'origine, intégrée au chiffre
+     * d'affaires du mois où elle est reçue (voir DashboardController).
+     */
+    public function recordCompensation(Request $request, Order $order)
+    {
+        abort_unless($order->canRecordCompensation(), 422);
+
+        $data = $request->validate([
+            'compensation_amount' => ['required', 'numeric', 'min:0'],
+            'compensation_received_at' => ['required', 'date'],
+        ]);
+
+        $order->update($data);
+
+        return redirect()->route('admin.orders.index')
+            ->with('status', "Indemnisation de {$data['compensation_amount']} € enregistrée pour la commande {$order->ref}.");
     }
 }

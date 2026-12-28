@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -14,6 +15,7 @@ class Order extends Model
         'first_name', 'last_name', 'address', 'postal_code', 'city',
         'relay_id', 'relay_name', 'label_url', 'sendcloud_order_created_at',
         'sap_awarded', 'sap_awarded_at',
+        'replaces_order_id', 'compensation_amount', 'compensation_received_at',
     ];
 
     /**
@@ -91,6 +93,8 @@ class Order extends Model
             'is_gift' => 'boolean',
             'sendcloud_order_created_at' => 'datetime',
             'sap_awarded_at' => 'datetime',
+            'compensation_amount' => 'decimal:2',
+            'compensation_received_at' => 'date',
         ];
     }
 
@@ -107,6 +111,54 @@ class Order extends Model
     public function promoCode(): BelongsTo
     {
         return $this->belongsTo(PromoCode::class);
+    }
+
+    /**
+     * La commande de remplacement créée suite à un colis Mondial Relay
+     * porté disparu (voir canReportLostParcel()/OrderAdminController::
+     * reportLostParcel()) — au plus une par commande, ce cas étant censé
+     * rester rare.
+     */
+    public function replacement(): HasOne
+    {
+        return $this->hasOne(Order::class, 'replaces_order_id');
+    }
+
+    public function originalOrder(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'replaces_order_id');
+    }
+
+    public function isReplacement(): bool
+    {
+        return $this->replaces_order_id !== null;
+    }
+
+    /**
+     * Le bouton "Disparu" n'apparaît que pour une commande réellement
+     * expédiée par Mondial Relay, pas déjà elle-même un remplacement (pas
+     * de remplacement en chaîne), et pas déjà remplacée une première fois.
+     */
+    public function canReportLostParcel(): bool
+    {
+        return $this->status === 'expediee'
+            && ! $this->isReplacement()
+            && ! $this->replacement;
+    }
+
+    /**
+     * L'indemnisation du transporteur se saisit sur la commande
+     * d'origine (pas sur son remplacement), une fois ce dernier livré ou
+     * terminé — et une seule fois.
+     */
+    public function canRecordCompensation(): bool
+    {
+        $replacement = $this->replacement;
+
+        return ! $this->isReplacement()
+            && $replacement
+            && in_array($replacement->status, ['livree', 'terminee'], true)
+            && $this->compensation_received_at === null;
     }
 
     public function statusLabel(): string
@@ -275,11 +327,29 @@ class Order extends Model
         $this->update(['sap_awarded' => $sap, 'sap_awarded_at' => now()]);
     }
 
+    /**
+     * Les commandes de remplacement (voir generateReplacementRef()
+     * ci-dessous) ne comptent pas dans cette numérotation : ce ne sont
+     * pas de nouvelles ventes, leur présence ne doit donc pas créer de
+     * "trou" dans la suite des références réellement facturées.
+     */
     public static function generateRef(): string
     {
         $year = now()->format('Y');
-        $count = static::whereYear('created_at', now()->year)->count() + 1;
+        $count = static::whereYear('created_at', now()->year)->whereNull('replaces_order_id')->count() + 1;
 
         return sprintf('EDS-%s-%04d', $year, $count);
+    }
+
+    /**
+     * Référence de la commande de remplacement créée suite à un colis
+     * disparu : dérivée de celle de la commande d'origine (suffixe "-R")
+     * plutôt que puisée dans la numérotation normale, pour rester
+     * immédiatement reconnaissable comme un envoi de remplacement et non
+     * comme une nouvelle vente.
+     */
+    public static function generateReplacementRef(string $originalRef): string
+    {
+        return "{$originalRef}-R";
     }
 }

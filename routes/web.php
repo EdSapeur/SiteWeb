@@ -143,6 +143,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/commandes/{order}/expedier', [OrderAdminController::class, 'showExpedier'])->name('orders.expedier.show');
         Route::post('/commandes/{order}/expedier', [OrderAdminController::class, 'expedier'])->name('orders.expedier');
         Route::get('/commandes/{order}/facture', [OrderAdminController::class, 'invoice'])->name('orders.invoice');
+        Route::post('/commandes/{order}/disparu', [OrderAdminController::class, 'reportLostParcel'])->name('orders.lost-parcel');
+        Route::post('/commandes/{order}/indemnisation', [OrderAdminController::class, 'recordCompensation'])->name('orders.compensation');
 
         Route::get('/commandes-hors-site', [OffsiteOrderAdminController::class, 'index'])->name('offsite-orders.index');
         Route::get('/commandes-hors-site/creer', [OffsiteOrderAdminController::class, 'create'])->name('offsite-orders.create');

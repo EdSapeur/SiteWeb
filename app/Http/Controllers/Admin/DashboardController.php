@@ -44,14 +44,33 @@ class DashboardController extends Controller
             ->whereYear('date', now()->subMonthNoOverflow()->year)
             ->sum('total');
 
-        $caDuMois = $caSiteDuMois + $caHorsSiteDuMois;
-        $caMoisDernier = $caSiteMoisDernier + $caHorsSiteMoisDernier;
+        // Indemnisation d'un transporteur suite à un colis disparu (voir
+        // Order::canRecordCompensation()) : comptée au mois de sa
+        // réception, pas à celui de la commande d'origine.
+        $caIndemnisationsDuMois = Order::whereNotNull('compensation_received_at')
+            ->whereMonth('compensation_received_at', now()->month)
+            ->whereYear('compensation_received_at', now()->year)
+            ->sum('compensation_amount');
+
+        $caIndemnisationsMoisDernier = Order::whereNotNull('compensation_received_at')
+            ->whereMonth('compensation_received_at', now()->subMonthNoOverflow()->month)
+            ->whereYear('compensation_received_at', now()->subMonthNoOverflow()->year)
+            ->sum('compensation_amount');
+
+        $caDuMois = $caSiteDuMois + $caHorsSiteDuMois + $caIndemnisationsDuMois;
+        $caMoisDernier = $caSiteMoisDernier + $caHorsSiteMoisDernier + $caIndemnisationsMoisDernier;
 
         $evolution = $caMoisDernier > 0
             ? round((($caDuMois - $caMoisDernier) / $caMoisDernier) * 100)
             : null;
 
-        $commandesCount = Order::count();
+        // Une commande de remplacement (colis disparu, voir
+        // Order::replaces_order_id) n'est pas une nouvelle commande au
+        // sens commercial du terme — exclue de ce total comme de
+        // "Meilleures ventes" ci-dessous, mais pas des "Exemplaires
+        // écoulés", qui suit lui le mouvement de stock réel (voir plus
+        // bas, même logique que pour un don hors site).
+        $commandesCount = Order::whereNull('replaces_order_id')->count();
 
         // "Exemplaires écoulés" suit le mouvement de stock : un don hors
         // site baisse le stock tout autant qu'une vente, il est donc
@@ -66,7 +85,7 @@ class DashboardController extends Controller
 
         $bestSellersSite = OrderItem::select('book_id', DB::raw('SUM(qty) as sold'), DB::raw('SUM(line_total) as revenue'))
             ->whereNotNull('book_id')
-            ->whereHas('order', fn ($q) => $q->where('status', '!=', 'annulee'))
+            ->whereHas('order', fn ($q) => $q->where('status', '!=', 'annulee')->whereNull('replaces_order_id'))
             ->groupBy('book_id')
             ->get();
 
@@ -109,6 +128,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'caSiteDuMois' => $caSiteDuMois,
             'caHorsSiteDuMois' => $caHorsSiteDuMois,
+            'caIndemnisationsDuMois' => $caIndemnisationsDuMois,
             'caDuMois' => $caDuMois,
             'evolution' => $evolution,
             'commandesCount' => $commandesCount,
